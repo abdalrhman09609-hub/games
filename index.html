@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ألعاب البوت</title>
+<style>
+body{margin:0;background:#0b0f1e;color:#fff;font-family:sans-serif;text-align:center;padding:16px}
+.box{max-width:420px;margin:auto;background:#141a2e;border:1px solid #2a4a6a;border-radius:24px;padding:16px}
+button{font:inherit;color:#fff;background:#1d2638;border:1px solid #2a5a7a;border-radius:14px;padding:14px;cursor:pointer}
+.main{width:100%;background:#1d9fdc;margin-top:12px}
+.row,.grid{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+.grid{grid-template-columns:repeat(4,1fr)}
+.grid button{aspect-ratio:1;font-size:28px;padding:0}
+.big{font-size:52px;margin:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="row" style="grid-template-columns:1fr 1fr">
+<button onclick="show('rps')">حجر ورقة مقص</button>
+<button onclick="show('mem')">الذاكرة</button>
+</div>
+<section id="rps">
+<h2>حجر ورقة مقص 🎮</h2>
+<p>نقاطك: <b id="me">0</b> | البوت: <b id="bot">0</b></p>
+<div class="big" id="vs">❓ VS ❓</div>
+<p id="res">اختر حركتك! 🚀</p>
+<div class="row">
+<button onclick="play(0)">🪨<br>حجر</button>
+<button onclick="play(1)">📄<br>ورقة</button>
+<button onclick="play(2)">✂️<br>مقص</button>
+</div>
+</section>
+<section id="mem" hidden>
+<h2>MEMORY MATCH</h2>
+<p id="info">الحركات: 0</p>
+<div class="grid" id="grid" dir="ltr"></div>
+<button class="main" onclick="start()">🔄 إعادة اللعب</button>
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function show(id){$('rps').hidden=id!=='rps';$('mem').hidden=id!=='mem'}
+const icons=['🪨','📄','✂️'];let me=0,bot=0;
+function play(u){
+  const b=Math.floor(Math.random()*3),r=(u-b+3)%3;
+  if(r===1)me++; if(r===2)bot++;
+  $('me').textContent=me;$('bot').textContent=bot;
+  $('vs').textContent=icons[u]+' VS '+icons[b];
+  $('res').textContent=['🤝 تعادل','🎉 فزت','🤖 البوت فاز'][r];
+}
+let open=[],moves=0,found=0,round=0;
+function start(){
+  open=[];moves=0;found=0;round++;
+  const cards=[...'🍎🍌🍇🍉🍓🍒🥝🍍'].flatMap(c=>[c,c]);
+  for(let i=15;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]]}
+  $('info').textContent='الحركات: 0';$('grid').innerHTML='';
+  cards.forEach(c=>{
+    const el=document.createElement('button');
+    el.onclick=()=>flip(el,c);
+    $('grid').appendChild(el);
+  });
+}
+function flip(el,c){
+  if(el.textContent||open.length===2)return;
+  el.textContent=c;open.push(el);
+  if(open.length<2)return;
+  moves++;$('info').textContent='الحركات: '+moves;
+  const [x,y]=open;
+  if(x.textContent===y.textContent){
+    open=[];found+=2;
+    if(found===16)$('info').textContent='🏆 مبروك! الحركات: '+moves;
+  }else{
+    const r=round;
+    setTimeout(()=>{if(r!==round)return;x.textContent=y.textContent='';open=[]},700);
+  }
+}
+start();
+</script>
+</body>
+</html>
